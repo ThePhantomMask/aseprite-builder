@@ -78,7 +78,9 @@ jobs:
           curl --fail --location --retry 5 --retry-delay 10 --retry-all-errors -o skia.zip "$skia_url"
           7z x skia.zip -oskia -y
           test -d skia/out/Release-x64
-      - uses: aseprite/get-ninja@main
+      - name: Check Ninja (preinstalled on GitHub runners)
+        shell: bash
+        run: ninja --version
       - name: Generating Makefiles
         shell: bash
         working-directory: aseprite
