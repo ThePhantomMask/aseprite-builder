@@ -73,17 +73,12 @@ jobs:
         working-directory: aseprite
         shell: bash
         run: |
-          if [[ "${{ runner.os }}" == "Windows" ]] ; then
-            choco install wget -y --no-progress
-            wget https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Windows-Release-x64.zip
-            unzip Skia-Windows-Release-x64.zip -d skia
-          elif [[ "${{ runner.os }}" == "macOS" ]] ; then
-            wget https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-macOS-Release-arm64.zip
-            unzip Skia-macOS-Release-arm64.zip -d skia
-          else
-            wget https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Linux-Release-x64.zip
-            unzip Skia-Linux-Release-x64.zip -d skia
-          fi
+          # Ask Aseprite itself which Skia build this release needs
+          skia_url=$(bash laf/misc/skia-url.sh release ${{ runner.os == 'macOS' && 'arm64' || 'x64' }} | xargs)
+          echo "Downloading $skia_url"
+          curl --fail --location --retry 5 --retry-delay 10 --retry-all-errors -o skia.zip "$skia_url"
+          7z x skia.zip -oskia -y
+          test -d skia/out/Release-${{ runner.os == 'macOS' && 'arm64' || 'x64' }}
       - uses: aseprite/get-ninja@main
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
