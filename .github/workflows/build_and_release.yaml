@@ -79,7 +79,9 @@ jobs:
           curl --fail --location --retry 5 --retry-delay 10 --retry-all-errors -o skia.zip "$skia_url"
           7z x skia.zip -oskia -y
           test -d skia/out/Release-${{ runner.os == 'macOS' && 'arm64' || 'x64' }}
-      - uses: aseprite/get-ninja@main
+      - name: Check Ninja (preinstalled on GitHub runners)
+        shell: bash
+        run: ninja --version
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
       - name: Generating Makefiles
