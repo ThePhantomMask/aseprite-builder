@@ -52,7 +52,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
         matrix:
-          os: [ macOS-13 ]
+          os: [ macos-15-intel ]
         fail-fast: false
     steps:
       - name: Install Dependencies
@@ -72,8 +72,12 @@ jobs:
         working-directory: aseprite
         shell: bash
         run: |
-          wget https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-macOS-Release-x64.zip
-          unzip Skia-macOS-Release-x64.zip -d skia
+          # Ask Aseprite itself which Skia build this release needs
+          skia_url=$(bash laf/misc/skia-url.sh release x64 | xargs)
+          echo "Downloading $skia_url"
+          curl --fail --location --retry 5 --retry-delay 10 --retry-all-errors -o skia.zip "$skia_url"
+          7z x skia.zip -oskia -y
+          test -d skia/out/Release-x64
       - uses: aseprite/get-ninja@main
       - name: Generating Makefiles
         shell: bash
